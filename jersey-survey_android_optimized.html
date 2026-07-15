@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Survei Desain Jersey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy:#0d1b2a;
+    --navy-2:#132a3e;
+    --orange:#ff6a2b;
+    --chalk:#eef2f5;
+    --chalk-dim:#9fb2c2;
+    --line:#25445f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--navy);color:var(--chalk);font-family:'Barlow',sans-serif;-webkit-font-smoothing:antialiased;}
+  .field{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--navy) 72%, transparent);padding:26px 20px 12px;}
+  .field-inner{max-width:780px;margin:0 auto;}
+  .kicker{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);font-size:12px;}
+  h1{font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(28px,7vw,44px);margin:6px 0 4px;line-height:.95;text-transform:uppercase;}
+  .sub{color:var(--chalk-dim);font-size:14px;max-width:56ch;line-height:1.5;margin:0;}
+  main{max-width:780px;margin:0 auto;padding:8px 20px 40px;}
+  .category{margin-top:32px;}
+  .cat-head{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px;}
+  .cat-num{font-family:'Anton',sans-serif;color:var(--orange);font-size:19px;}
+  .cat-title{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:18px;}
+  .item{background:var(--navy-2);border:1px solid var(--line);border-radius:10px;padding:16px 16px 18px;margin-bottom:12px;}
+  .poles{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px;}
+  .pole{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;}
+  .pole:first-child{align-items:flex-start;text-align:left;}
+  .pole:last-child{align-items:flex-end;text-align:right;}
+  .pole svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));transition:transform .15s ease, filter .15s ease;}
+  .pole-label{font-size:12.5px;font-weight:500;line-height:1.25;color:var(--chalk);max-width:160px;}
+  .pole.active svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 0 2px var(--orange));transform:translateY(-2px);}
+  .pole.active .pole-label{color:var(--orange);}
+  .slider-row{position:relative;padding:14px 0 2px;touch-action:pan-y;}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:5px;background:var(--line);outline:none;touch-action:pan-x;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--orange);border:4px solid var(--navy-2);box-shadow:0 0 0 1px var(--orange), 0 2px 6px rgba(0,0,0,.4);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--orange);border:4px solid var(--navy-2);box-shadow:0 0 0 1px var(--orange), 0 2px 6px rgba(0,0,0,.4);cursor:pointer;}
+  .readout{text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.05em;color:var(--chalk-dim);margin-top:8px;text-transform:uppercase;}
+  .readout b{color:var(--orange);}
+
+  .summary{margin-top:40px;border-top:2px solid var(--orange);padding-top:20px;}
+  .summary h2{font-family:'Anton',sans-serif;text-transform:uppercase;font-size:22px;margin:0 0 4px;}
+  .summary p.hint{color:var(--chalk-dim);font-size:13px;margin:0 0 16px;}
+  .bar-row{display:grid;grid-template-columns:130px 1fr 60px;align-items:center;gap:10px;font-size:12.5px;margin-bottom:9px;}
+  .bar-label{color:var(--chalk-dim);}
+  .bar-track{position:relative;height:10px;background:var(--line);border-radius:6px;overflow:hidden;}
+  .bar-fill{position:absolute;top:0;bottom:0;left:0;background:var(--orange);border-radius:6px;}
+
+  .meta{margin-top:28px;display:grid;grid-template-columns:1fr;gap:10px;}
+  .meta input, .meta textarea{width:100%;background:var(--navy-2);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-family:'Barlow',sans-serif;font-size:14px;padding:10px 12px;}
+  .meta label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--chalk-dim);margin-bottom:5px;}
+
+  footer{max-width:780px;margin:0 auto;padding:26px 20px 60px;display:flex;gap:12px;flex-wrap:wrap;}
+  button{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:14px;padding:14px 22px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--chalk);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;min-height:48px;flex:1 1 auto;}
+  button.primary{background:var(--orange);border-color:var(--orange);color:#1a0d05;}
+  button:active{filter:brightness(1.15);transform:scale(0.98);}
+  .status{max-width:780px;margin:0 auto;padding:0 20px 20px;font-size:13px;color:var(--chalk-dim);min-height:18px;}
+
+  @media (max-width:420px){
+    .field{padding:20px 16px 10px;}
+    main{padding:6px 16px 32px;}
+    h1{font-size:clamp(26px,9vw,34px);}
+    .sub{font-size:13px;}
+    .item{padding:14px 12px 16px;}
+    .poles{gap:8px;}
+    .pole svg{width:64px;height:64px;}
+    .pole-label{font-size:11.5px;max-width:120px;}
+    .cat-title{font-size:16px;}
+    footer{padding:22px 16px 50px;}
+    button{font-size:13px;padding:13px 16px;}
+  }
+
+  @media (hover:none){
+    button:hover{filter:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="field">
+  <div class="field-inner">
+    <div class="kicker">Preferensi Desain &middot; Skala Geser</div>
+    <h1>Survei Desain Jersey</h1>
+    <p class="sub">Lihat ilustrasi tiap pilihan, lalu geser slider ke arah yang paling sesuai dengan selera Anda. Posisi tengah berarti netral.</p>
+  </div>
+</div>
+
+<main id="main"></main>
+<div class="status" id="status"></div>
+
+<script>
+/* ===== Palet warna ikon ===== */
+const C = {
+  orange:'#ff6a2b', orangeL:'#ffb37a', navy:'#0d1b2a', navyL:'#294f6e',
+  white:'#eef2f5', blue:'#2b6cff', blueL:'#8fc1ff', red:'#ff3b3b',
+  gold:'#ffd23f', grey:'#5b7386'
+};
+
+/* ===== Bentuk dasar jersey — kurva halus ala flat-lay mockup (viewBox 0 0 100 100) ===== */
+const PATH_CREW_SHORT = "M38,8 Q50,0 62,8 L67,15 Q78,8 88,14 Q98,24 95,40 Q86,44 79,48 Q82,70 79,94 L21,94 Q18,70 21,48 Q14,44 5,40 Q2,24 12,14 Q22,8 33,15 Z";
+const PATH_V_SHORT    = "M38,8 Q44,3 50,13 Q56,3 62,8 L67,15 Q78,8 88,14 Q98,24 95,40 Q86,44 79,48 Q82,70 79,94 L21,94 Q18,70 21,48 Q14,44 5,40 Q2,24 12,14 Q22,8 33,15 Z";
+const PATH_CREW_LONG  = "M38,8 Q50,0 62,8 L67,15 Q84,10 100,52 Q90,60 80,54 Q82,74 79,94 L21,94 Q18,74 20,54 Q10,60 0,52 Q16,10 33,15 Z";
+
+/* Detail kerah & manset per varian, untuk kesan garmen nyata */
+const GARMENT_DETAIL = {
+  'crew-short': { collar:"M40,9 Q50,3 60,9", cuffL:"M8,17 Q4,26 8,35", cuffR:"M92,17 Q96,26 92,35" },
+  'v-short':    { collar:"M39,9 L50,21 L61,9", cuffL:"M8,17 Q4,26 8,35", cuffR:"M92,17 Q96,26 92,35" },
+  'crew-long':  { collar:"M40,9 Q50,3 60,9", cuffL:"M4,46 Q0,52 4,58", cuffR:"M96,46 Q100,52 96,58" },
+};
+
+/* ===== Generator isi ikon ===== */
+let uidCounter = 0;
+const bFlat = c => `<rect width="100" height="100" fill="${c}"/>`;
+const bDiagSplit = (c1,c2) => `<rect width="100" height="100" fill="${c1}"/><path d="M0,100 L100,0 L100,100 Z" fill="${c2}"/>`;
+const bTriCols = (c1,c2,c3) => `<rect width="34" height="100" fill="${c1}"/><rect x="34" width="33" height="100" fill="${c2}"/><rect x="67" width="33" height="100" fill="${c3}"/>`;
+const bVStripes = (bg,sc) => { let s=`<rect width="100" height="100" fill="${bg}"/>`; for(let x=6;x<100;x+=14) s+=`<rect x="${x}" width="6" height="100" fill="${sc}"/>`; return s; };
+const bDiagStripes = (bg,sc) => { let s=`<rect width="100" height="100" fill="${bg}"/><g stroke="${sc}" stroke-width="7">`; for(let i=-100;i<200;i+=20) s+=`<line x1="${i}" y1="0" x2="${i+100}" y2="100"/>`; return s+'</g>'; };
+const bBusy = (bg,c1,c2) => { let s=`<rect width="100" height="100" fill="${bg}"/><g stroke="${c1}" stroke-width="5" opacity="0.55">`; for(let i=-100;i<200;i+=18) s+=`<line x1="${i}" y1="0" x2="${i+100}" y2="100"/>`; s+='</g>'; for(let y=14;y<100;y+=20) for(let x=14;x<100;x+=20) s+=`<circle cx="${x}" cy="${y}" r="3" fill="${c2}"/>`; return s; };
+const bChevron = (bg,c) => { let s=`<rect width="100" height="100" fill="${bg}"/><g stroke="${c}" stroke-width="6" fill="none">`; for(let y=-20;y<120;y+=24) s+=`<polyline points="0,${y+20} 50,${y} 100,${y+20}"/>`; return s+'</g>'; };
+const bWavy = (bg,c) => `<rect width="100" height="100" fill="${bg}"/><path d="M-10,30 Q15,10 40,30 T90,30 T140,30" stroke="${c}" stroke-width="6" fill="none"/><path d="M-10,60 Q15,40 40,60 T90,60 T140,60" stroke="${c}" stroke-width="6" fill="none" opacity="0.6"/><path d="M-10,90 Q15,70 40,90 T90,90 T140,90" stroke="${c}" stroke-width="6" fill="none" opacity="0.35"/>`;
+const bCenterStripe = (bg,c) => `<rect width="100" height="100" fill="${bg}"/><rect x="42" width="16" height="100" fill="${c}"/>`;
+const bOffsetStripe = (bg,c) => `<rect width="100" height="100" fill="${bg}"/><rect x="66" width="14" height="100" fill="${c}" transform="skewX(-8)"/>`;
+const bSideAccents = (bg,c) => `<rect width="100" height="100" fill="${bg}"/><rect width="14" height="100" fill="${c}"/><rect x="86" width="14" height="100" fill="${c}"/>`;
+const bCenterPatch = (bg,c) => `<rect width="100" height="100" fill="${bg}"/><rect x="38" y="30" width="24" height="24" rx="3" fill="${c}"/>`;
+const bPinstripe = (bg,sc) => { let s=`<rect width="100" height="100" fill="${bg}"/>`; for(let x=4;x<100;x+=8) s+=`<rect x="${x}" width="1.5" height="100" fill="${sc}" opacity="0.6"/>`; return s; };
+const bGradient = (c1,c2) => { const id='g'+(uidCounter++); return `<defs><linearGradient id="${id}" gradientTransform="rotate(45)"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`; };
+const bGlossy = (base) => { const id='sh'+(uidCounter++); return `<rect width="100" height="100" fill="${base}"/><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="20%" stop-color="#ffffff" stop-opacity="0"/><stop offset="45%" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="60%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`; };
+const bFolds = (base,lc) => `<rect width="100" height="100" fill="${base}"/><path d="M20,10 Q30,50 20,95" stroke="${lc}" stroke-width="3" fill="none" opacity="0.5"/><path d="M50,5 Q60,50 50,98" stroke="${lc}" stroke-width="3" fill="none" opacity="0.5"/><path d="M80,10 Q70,50 80,95" stroke="${lc}" stroke-width="3" fill="none" opacity="0.5"/>`;
+const bMesh = (base,dc) => { let s=`<rect width="100" height="100" fill="${base}"/>`; for(let y=14;y<100;y+=20) for(let x=14;x<100;x+=20) s+=`<circle cx="${x}" cy="${y}" r="1.6" fill="${dc}" opacity="0.5"/>`; return s; };
+
+function icon(pathData, bodyMarkup, variant='crew-short'){
+  const uid = uidCounter++;
+  const clipId = 'clip'+uid;
+  const vigId = 'vig'+uid;
+  const sheenId = 'sheen'+uid;
+  const det = GARMENT_DETAIL[variant] || GARMENT_DETAIL['crew-short'];
+  return `<svg viewBox="0 0 100 100" width="80" height="80">
+    <defs>
+      <clipPath id="${clipId}"><path d="${pathData}"/></clipPath>
+      <radialGradient id="${vigId}" cx="50%" cy="38%" r="75%">
+        <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.38"/>
+      </radialGradient>
+      <linearGradient id="${sheenId}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="30%" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="46%" stop-color="#ffffff" stop-opacity="0.22"/>
+        <stop offset="58%" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g clip-path="url(#${clipId})">
+      ${bodyMarkup}
+      <rect width="100" height="100" fill="url(#${sheenId})"/>
+      <rect width="100" height="100" fill="url(#${vigId})"/>
+    </g>
+    <path d="${pathData}" fill="none" stroke="#0a1420" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="${det.collar}" fill="none" stroke="#0a1420" stroke-width="2" opacity="0.55"/>
+    <path d="${det.cuffL}" fill="none" stroke="#0a1420" stroke-width="2" opacity="0.5"/>
+    <path d="${det.cuffR}" fill="none" stroke="#0a1420" stroke-width="2" opacity="0.5"/>
+  </svg>`;
+}
+
+/* ===== Data survei (5 kategori, 16 item) ===== */
+const DATA = [
+  { title: "Gaya Desain", items: [
+    { a:{label:"Minimalis / clean", svg:icon(PATH_CREW_SHORT, bFlat(C.white))},
+      b:{label:"Ramai / detail penuh", svg:icon(PATH_CREW_SHORT, bBusy(C.white,C.orange,C.navy))} },
+    { a:{label:"Modern / kontemporer", svg:icon(PATH_CREW_SHORT, bDiagSplit(C.navy,C.orange))},
+      b:{label:"Klasik / retro", svg:icon(PATH_CREW_SHORT, bPinstripe(C.white,C.navy))} },
+    { a:{label:"Geometris", svg:icon(PATH_CREW_SHORT, bChevron(C.white,C.navy))},
+      b:{label:"Organik / fluid", svg:icon(PATH_CREW_SHORT, bWavy(C.white,C.blue))} },
+    { a:{label:"Simetris", svg:icon(PATH_CREW_SHORT, bCenterStripe(C.white,C.orange))},
+      b:{label:"Asimetris", svg:icon(PATH_CREW_SHORT, bOffsetStripe(C.white,C.orange))} },
+    { a:{label:"Sporty agresif", svg:icon(PATH_CREW_SHORT, bDiagStripes(C.navy,C.red))},
+      b:{label:"Elegan / kalem", svg:icon(PATH_CREW_SHORT, bFlat(C.grey))} },
+  ]},
+  { title: "Warna", items: [
+    { a:{label:"Solid / dominan tunggal", svg:icon(PATH_CREW_SHORT, bFlat(C.orange))},
+      b:{label:"Kombinasi multi-warna", svg:icon(PATH_CREW_SHORT, bTriCols(C.orange,C.blue,C.gold))} },
+    { a:{label:"Cerah / terang", svg:icon(PATH_CREW_SHORT, bFlat(C.gold))},
+      b:{label:"Gelap / tua", svg:icon(PATH_CREW_SHORT, bFlat(C.navy))} },
+    { a:{label:"Cool tone (biru/hijau)", svg:icon(PATH_CREW_SHORT, bGradient(C.blue,C.blueL))},
+      b:{label:"Warm tone (merah/oranye)", svg:icon(PATH_CREW_SHORT, bGradient(C.orange,C.gold))} },
+    { a:{label:"Kontras tinggi", svg:icon(PATH_CREW_SHORT, bDiagSplit(C.navy,C.white))},
+      b:{label:"Kontras lembut/gradasi", svg:icon(PATH_CREW_SHORT, bGradient(C.orangeL,C.orange))} },
+    { a:{label:"Warna dasar putih", svg:icon(PATH_CREW_SHORT, bFlat(C.white))},
+      b:{label:"Warna dasar gelap", svg:icon(PATH_CREW_SHORT, bFlat(C.navy))} },
+  ]},
+  { title: "Motif / Pola", items: [
+    { a:{label:"Polos tanpa motif", svg:icon(PATH_CREW_SHORT, bFlat(C.white))},
+      b:{label:"Bermotif (garis/gradasi/tekstur)", svg:icon(PATH_CREW_SHORT, bDiagStripes(C.white,C.orange))} },
+    { a:{label:"Motif di bagian depan", svg:icon(PATH_CREW_SHORT, bCenterPatch(C.white,C.orange))},
+      b:{label:"Motif di samping/lengan", svg:icon(PATH_CREW_SHORT, bSideAccents(C.white,C.orange))} },
+    { a:{label:"Garis vertikal", svg:icon(PATH_CREW_SHORT, bVStripes(C.white,C.navy))},
+      b:{label:"Garis horizontal/diagonal", svg:icon(PATH_CREW_SHORT, bDiagStripes(C.white,C.navy))} },
+  ]},
+  { title: "Kerah & Lengan", items: [
+    { a:{label:"Kerah bulat (crew neck)", svg:icon(PATH_CREW_SHORT, bFlat(C.white), 'crew-short')},
+      b:{label:"Kerah V / polo", svg:icon(PATH_V_SHORT, bFlat(C.white), 'v-short')} },
+    { a:{label:"Lengan pendek", svg:icon(PATH_CREW_SHORT, bFlat(C.orangeL), 'crew-short')},
+      b:{label:"Lengan panjang", svg:icon(PATH_CREW_LONG, bFlat(C.orangeL), 'crew-long')} },
+    { a:{label:"Lengan senada badan", svg:icon(PATH_CREW_SHORT, bFlat(C.navy))},
+      b:{label:"Lengan warna kontras", svg:icon(PATH_CREW_SHORT, bSideAccents(C.navy,C.orange))} },
+  ]},
+  { title: "Bahan & Finishing", items: [
+    { a:{label:"Dry-fit / ringan", svg:icon(PATH_CREW_SHORT, bMesh(C.white,C.grey))},
+      b:{label:"Tebal / premium", svg:icon(PATH_CREW_SHORT, bFolds(C.white,C.grey))} },
+    { a:{label:"Permukaan matte", svg:icon(PATH_CREW_SHORT, bFlat(C.navyL))},
+      b:{label:"Permukaan glossy", svg:icon(PATH_CREW_SHORT, bGlossy(C.navyL))} },
+  ]},
+];
+
+/* ===== Render ===== */
+const main = document.getElementById('main');
+const values = [];
+
+DATA.forEach((cat, ci) => {
+  const catEl = document.createElement('div');
+  catEl.className = 'category';
+  catEl.innerHTML = `<div class="cat-head"><div class="cat-num">${String(ci+1).padStart(2,'0')}</div><div class="cat-title">${cat.title}</div></div>`;
+
+  cat.items.forEach(pair => {
+    const idx = values.length;
+    values.push({ cat: cat.title, a: pair.a.label, b: pair.b.label, val: 50 });
+
+    const item = document.createElement('div');
+    item.className = 'item';
+    item.innerHTML = `
+      <div class="poles">
+        <div class="pole" id="pa-${idx}">${pair.a.svg}<span class="pole-label">${pair.a.label}</span></div>
+        <div class="pole" id="pb-${idx}">${pair.b.svg}<span class="pole-label">${pair.b.label}</span></div>
+      </div>
+      <div class="slider-row"><input type="range" min="0" max="100" value="50" id="s-${idx}"></div>
+      <div class="readout" id="r-${idx}">Netral &middot; <b>50 / 50</b></div>
+    `;
+    catEl.appendChild(item);
+  });
+  main.appendChild(catEl);
+});
+
+function updateReadout(idx){
+  const v = values[idx];
+  const slider = document.getElementById(`s-${idx}`);
+  const r = document.getElementById(`r-${idx}`);
+  const pa = document.getElementById(`pa-${idx}`);
+  const pb = document.getElementById(`pb-${idx}`);
+  const val = Number(slider.value);
+  v.val = val;
+  pa.classList.toggle('active', val < 45);
+  pb.classList.toggle('active', val > 55);
+  if (val === 50) r.innerHTML = `Netral &middot; <b>50 / 50</b>`;
+  else if (val < 50) r.innerHTML = `Condong ke kiri &middot; <b>${100-val}%</b>`;
+  else r.innerHTML = `Condong ke kanan &middot; <b>${val}%</b>`;
+}
+values.forEach((_, idx) => {
+  document.getElementById(`s-${idx}`).addEventListener('input', () => { updateReadout(idx); renderSummary(); });
+  updateReadout(idx);
+});
+
+/* ===== Ringkasan ===== */
+const summaryWrap = document.createElement('div');
+summaryWrap.className = 'summary';
+summaryWrap.innerHTML = `<h2>Ringkasan</h2><p class="hint">Rata-rata kecenderungan tiap kategori (0 = kutub kiri, 100 = kutub kanan).</p><div id="bars"></div>`;
+main.appendChild(summaryWrap);
+
+function renderSummary(){
+  const bars = document.getElementById('bars');
+  bars.innerHTML = '';
+  DATA.forEach(cat => {
+    const items = values.filter(v => v.cat === cat.title);
+    const avg = items.reduce((s,v)=>s+v.val,0) / items.length;
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `<div class="bar-label">${cat.title}</div><div class="bar-track"><div class="bar-fill" style="width:${avg}%"></div></div><div class="bar-label">${avg.toFixed(0)}%</div>`;
+    bars.appendChild(row);
+  });
+}
+renderSummary();
+
+/* ===== Data responden (nama saja) ===== */
+const meta = document.createElement('div');
+meta.className = 'meta';
+meta.innerHTML = `
+  <div><label>Nama</label><input id="m-name" type="text" placeholder="Nama responden"></div>
+  <div><label>Catatan Tambahan (opsional)</label><textarea id="m-note" rows="3" placeholder="Masukan bebas..."></textarea></div>
+`;
+main.appendChild(meta);
+
+/* ===== Aksi ===== */
+const footer = document.createElement('div');
+footer.style.maxWidth='780px'; footer.style.margin='0 auto'; footer.style.padding='26px 20px 60px';
+footer.style.display='flex'; footer.style.gap='12px'; footer.style.flexWrap='wrap';
+footer.innerHTML = `
+  <button class="primary" id="btn-export">Export ke Excel (.xlsx)</button>
+  <button class="primary" id="btn-sheet" style="background:#34a853;border-color:#34a853;color:#06210f;">Selesai &middot; Simpan ke Google Sheets</button>
+  <button id="btn-reset">Reset ke tengah</button>
+`;
+document.body.appendChild(footer);
+
+const SHEET_URL = "https://script.google.com/macros/s/AKfycby4xVeqfLCmOzpb9Go8ShbMC5Jur2CbEZVUq9X6u9SGb2hfPoNFK__GauGNUm6r_2OW/exec";
+
+async function sendToSheet(payload){
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return true;
+  } catch (e) {
+    console.error('Gagal mengirim ke Google Sheets:', e);
+    return false;
+  }
+}
+
+function buildResultText(){
+  const name = document.getElementById('m-name').value.trim() || 'Responden';
+  const note = document.getElementById('m-note').value.trim();
+  let text = `HASIL SURVEI DESAIN JERSEY\nNama: ${name}\n\n`;
+  DATA.forEach(cat => {
+    const items = values.filter(v => v.cat === cat.title);
+    const avg = items.reduce((s,v)=>s+v.val,0) / items.length;
+    text += `${cat.title} (rata-rata ${avg.toFixed(0)}%)\n`;
+    items.forEach(v => {
+      const tend = v.val === 50 ? 'Netral' : (v.val < 50 ? `${v.a} (${100-v.val}%)` : `${v.b} (${v.val}%)`);
+      text += `- ${tend}\n`;
+    });
+    text += `\n`;
+  });
+  if (note) text += `Catatan: ${note}\n`;
+  return text;
+}
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  values.forEach((_, idx) => { document.getElementById(`s-${idx}`).value = 50; updateReadout(idx); });
+  renderSummary();
+});
+
+document.getElementById('btn-sheet').addEventListener('click', async () => {
+  const name = document.getElementById('m-name').value.trim() || 'Responden';
+  const note = document.getElementById('m-note').value.trim();
+  const items = values.map(v => ({ cat: v.cat, a: v.a, b: v.b, val: v.val }));
+
+  document.getElementById('status').textContent = 'Menyimpan hasil ke Google Sheets...';
+  await sendToSheet({ name, note, items });
+  document.getElementById('status').textContent = 'Hasil survei berhasil disimpan ke Google Sheets.';
+});
+
+document.getElementById('btn-export').addEventListener('click', () => {
+  try {
+    const name = document.getElementById('m-name').value.trim() || 'Responden';
+    const note = document.getElementById('m-note').value.trim() || '-';
+
+    const aoa = [];
+    aoa.push(['HASIL SURVEI DESAIN JERSEY']);
+    aoa.push(['Nama Responden', name]);
+    aoa.push(['Catatan', note]);
+    aoa.push([]);
+    aoa.push(['Kategori','Pilihan A','Pilihan B','Nilai (0-100)','Kecenderungan']);
+    DATA.forEach(cat => {
+      values.filter(v => v.cat === cat.title).forEach(v => {
+        const tend = v.val === 50 ? 'Netral' : (v.val < 50 ? `Condong ke A (${100-v.val}%)` : `Condong ke B (${v.val}%)`);
+        aoa.push([cat.title, v.a, v.b, v.val, tend]);
+      });
+    });
+    aoa.push([]);
+    aoa.push(['RINGKASAN PER KATEGORI']);
+    aoa.push(['Kategori','Rata-rata (0-100)']);
+    DATA.forEach(cat => {
+      const items = values.filter(v => v.cat === cat.title);
+      const avg = items.reduce((s,v)=>s+v.val,0) / items.length;
+      aoa.push([cat.title, avg.toFixed(1)]);
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [{wch:22},{wch:32},{wch:32},{wch:14},{wch:22}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Hasil Survei');
+    const fname = `hasil_survei_jersey_${name.replace(/\s+/g,'_')}.xlsx`;
+    XLSX.writeFile(wb, fname);
+    document.getElementById('status').textContent = `File Excel berhasil diunduh: ${fname}`;
+  } catch (e) {
+    document.getElementById('status').textContent = 'Gagal membuat file Excel: ' + e.message;
+  }
+});
+</script>
+</body>
+</html>
